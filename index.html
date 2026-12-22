@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Live chat</title>
 <meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: data:; media-src blob:; connect-src https://cmcdyjqcuwapblnvbhgg.supabase.co wss://cmcdyjqcuwapblnvbhgg.supabase.co blob:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="A live chat. Type your name and talk. No account needed.">
 <meta name="theme-color" content="#ffd6dd" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#260c14" media="(prefers-color-scheme: dark)">
@@ -33,11 +34,13 @@ input[type=text],textarea{width:100%;font-size:16px;background:var(--field);bord
 #start{overflow-y:auto;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px 16px}
 #start svg{width:min(320px,70vw);height:auto}#start h1{font-size:40px;margin:20px 0 8px}
 #start p{margin-bottom:18px;color:var(--soft);max-width:40ch}#sform{display:flex;flex-wrap:wrap;gap:8px;width:min(420px,100%)}
+#start .fine{font-size:14px;margin:18px 0 0}#start a,.foot a{color:inherit}.foot{padding-bottom:28px;font-size:14px}
 #sform input{flex:1 1 200px;width:auto}#sgo{flex:1 0 auto}
 </style>
 <section id="start" class="view" hidden><svg viewBox="0 0 320 190" aria-hidden="true"><path d="M34 12h150a24 24 0 0 1 24 24v44a24 24 0 0 1-24 24H70l-34 26 4-27a24 24 0 0 1-30-23V36a24 24 0 0 1 24-24z" fill="var(--card)"/><g fill="var(--soft)"><circle cx="78" cy="58" r="9"/><circle cx="109" cy="58" r="9"/><circle cx="140" cy="58" r="9"/></g><path d="M150 76h136a24 24 0 0 1 24 24v36a24 24 0 0 1-24 24l4 26-34-26H150a24 24 0 0 1-24-24v-36a24 24 0 0 1 24-24z" fill="var(--me)"/><path d="M158 106h118M158 128h72" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>
 <h1 id="sh">Live chat</h1><p id="sp">Type your name to start. No account needed.</p>
 <form id="sform"><input type="text" id="sname" maxlength="40" autocomplete="nickname" aria-label="Your name" placeholder="Your name"><button id="sgo" class="red">Continue</button></form>
+<p class="fine">By continuing, you agree to the <a href="privacy.html">privacy and rules</a>.</p>
 <noscript><p>This chat needs JavaScript turned on.</p></noscript></section>
 <style>
 #home{overflow-y:auto}
@@ -50,7 +53,7 @@ input[type=text],textarea{width:100%;font-size:16px;background:var(--field);bord
 #fnew :focus-visible{outline-color:#fff}
 .tick{display:flex;gap:10px;align-items:center;min-height:32px;cursor:pointer}.tick input{width:20px;height:20px;flex:none;accent-color:#2b0a14}
 #jcode{text-transform:uppercase}#jcode::placeholder{text-transform:none}
-#lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:26px 32px;padding-block:28px calc(32px + env(safe-area-inset-bottom))}
+#lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:26px 32px;padding-block:28px 32px}
 #lists h2{font-size:24px;margin-bottom:8px}
 #lists ul{list-style:none;margin:0;padding:0}
 #lists li{display:flex;align-items:center;gap:12px;border-top:1px solid color-mix(in srgb,var(--line) 45%,transparent);padding-block:10px}
@@ -66,6 +69,7 @@ input[type=text],textarea{width:100%;font-size:16px;background:var(--field);bord
 </div>
 <div id="lists"><section><h2>Your chats</h2><ul id="mine"></ul><p id="nomine" class="soft">Loading…</p></section>
 <section><h2>Open chats</h2><ul id="open"></ul><p id="noopen" class="soft">Loading…</p></section></div>
+<p class="foot soft"><a href="privacy.html">Privacy and rules</a></p>
 </div></section>
 <style>
 #chat header{padding-block:10px}
@@ -193,8 +197,8 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--field);border:
 <dialog id="view" aria-label="Photo"><img id="vimg" alt=""><div class="row"><a id="vopen">Save photo</a><button id="vclose">Close</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="device.js?v=12"></script>
-<script src="direct.js?v=12"></script>
-<script src="calls.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="device.js?v=13"></script>
+<script src="direct.js?v=13"></script>
+<script src="calls.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body></html>

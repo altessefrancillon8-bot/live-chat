@@ -1,3 +1,4 @@
+if(self!==top){document.body.textContent='Open this chat in its own tab.';throw new Error('framed')}
 {
 const URL_='https://cmcdyjqcuwapblnvbhgg.supabase.co',KEY='sb_publishable_JgeCY7uuQaFShJ_fmTxJmQ_LZ414BM4';
 const $=i=>document.getElementById(i),box=$('scroll'),log=$('log'),msg=$('msg');
@@ -274,9 +275,9 @@ function connect(){
       stopType(m.author);const away=!bottom();
       quick.set(m.id.slice(0,40),{id:m.id.slice(0,40),author:String(m.author).slice(0,40),name:String(m.name||'Guest').slice(0,40),body:m.body.slice(0,4000),reply:okRef(m.reply),created_at:new Date().toISOString(),at:Date.now()});
       paint();if(away)$('jump').hidden=false;markSeen();later(500)}))
-   .on('broadcast',{event:'undo'},mineToo(p=>{const f=files.find(m=>m.id===p.id&&m.author===p.a);if(f)return dropFile(f);quick.delete(p.id);later(0)}))
+   .on('broadcast',{event:'undo'},mineToo(p=>{const f=files.find(m=>m.id===p.id&&(m.author===p.a||R.members.some(x=>x.host&&x.author===p.a)));if(f)return dropFile(f);quick.delete(p.id);later(0)}))
    .on('broadcast',{event:'file'},mineToo(offered)).on('broadcast',{event:'get'},mineToo(p=>{if(p.to===tab)give(p)}))
-   .on('broadcast',{event:'gone'},mineToo(p=>{if(Array.isArray(p.ids))for(const m of files.filter(m=>m.author===p.a&&p.a!==R.me&&p.ids.includes(m.id)))dropFile(m)}))
+   .on('broadcast',{event:'gone'},mineToo(p=>{if(Array.isArray(p.ids))for(const m of files.filter(m=>(m.author===p.a||R.members.some(x=>x.host&&x.author===p.a))&&p.a!==R.me&&p.ids.includes(m.id)))dropFile(m)}))
    .on('broadcast',{event:'no'},mineToo(p=>{const m=files.find(f=>f.id===p.id&&f.from===p.from&&f.parts);if(p.to===tab&&m){m.lost=true;paint()}}))
    .on('broadcast',{event:'sig'},mineToo(p=>{if(p.to===tab&&typeof p.from==='string'&&p.d)net?.hear(p.from,p.d)}))
    .on('broadcast',{event:'new'},mineToo(()=>refresh()))
@@ -358,7 +359,7 @@ function paint(){
     if(!d.sending&&!d.failed){if(!m.contains(e.rt))m.prepend(e.rt)}else e.rt.remove();e.querySelector('.tm').textContent=look==='wait'?'Receiving '+(d.pct||0)+'%':dt.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
     const st=e.querySelector('.st');st.hidden=!mine;if(mine){st.firstChild.style.display=d.sending||d.failed?'none':'';
       st.lastChild.textContent=d.failed?'Not sent':d.sending?(d.x?'Sending '+d.pct+'%':'Sending…'):!rd.length?'Sent':R.members.length<3?'Read':'Read by '+(rd.length>1?rd.length:R.members.find(p=>p.author===rd[0])?.name||1)}
-    if(mine&&!d.sending&&!d.failed){if(!m.contains(e.del))m.prepend(e.del)}else e.del.remove();
+    if((mine||R.host)&&!d.sending&&!d.failed){if(!m.contains(e.del))m.prepend(e.del)}else e.del.remove();
     if(d.failed){if(!m.contains(e.redo))m.prepend(e.redo)}else e.redo.remove();
     if(d.x&&(d.sending||d.failed)){e.stop.textContent=d.failed?'Remove':'Cancel';if(!m.contains(e.stop))m.prepend(e.stop)}else e.stop.remove();
     if(look==='ready'&&!d.sending&&!d.failed){if(!m.contains(e.keep)){e.keep.href=f.local;e.keep.download=saveName(d);mine?m.prepend(e.keep):m.append(e.keep)}}else e.keep.remove();
