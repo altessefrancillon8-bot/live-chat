@@ -105,7 +105,7 @@ function offer(m){m.sending=true;m.failed=false;m.pct=0;m.last=Date.now();const{
 async function give({id,from,off}){
   const m=files.find(f=>f.id===id&&f.x),n=net;if(!m||!n||typeof from!=='string'||!(off>=0&&off<=m.x.blob.size))return;
   const old=m.jobs.get(from);if(old){old.off=true;old.stop?.()}
-  const job={relay:old?.fails>1||false,fails:old?.fails||0};m.jobs.set(from,job);m.last=Date.now();if(!m.got.size)m.sending=true;m.failed=false;
+  const job={relay:old?.fails>1||false,fails:old?.fails||0};m.jobs.set(from,job);m.last=Date.now();if(!m.got.size)m.sending=true;m.failed=false;paint();
   const res=await n.send(from,id,m.x.blob,off,job,v=>{m.last=Date.now();m.prog.set(from,v);progress(m)});if(job.off||n!==net)return;
   if(res==='ok'){m.jobs.delete(from);m.prog.delete(from);m.got.add(people_.get(from)?.a||from);if(!m.jobs.size)m.sending=false;m.last=Date.now()}
   else if(res==='blocked'){m.jobs.delete(from);m.prog.delete(from);cast('no',{id,to:from,from:tab});if(!m.jobs.size){m.sending=false;m.failed=!m.got.size}toast('This is too big to reach '+(people_.get(from)?.name||'one person')+', because their network or yours blocks direct sending. Try another Wi-Fi, or a video under 100 MB.')}
