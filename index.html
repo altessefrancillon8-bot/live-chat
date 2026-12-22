@@ -62,7 +62,7 @@ input[type=text],textarea{width:100%;font-size:16px;background:var(--field);bord
 <div id="acts">
 <form id="fnew"><h2>Start your own chat</h2><div class="row"><input type="text" id="title" maxlength="40" aria-label="Chat name" placeholder="Chat name"><button>Create</button></div>
 <label class="tick"><input type="checkbox" id="listed" checked><span>Show in open chats, so people can ask to join</span></label></form>
-<form id="fjoin"><h2>Have a chat code?</h2><p class="soft">Type a friend’s code to go straight into their chat.</p><div class="row"><input type="text" id="jcode" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Chat code" placeholder="ABCD-2345"><button class="red">Join</button></div></form>
+<form id="fjoin"><h2>Have a chat code?</h2><p class="soft">Type a friend’s code to go straight into their chat.</p><div class="row"><input type="text" id="jcode" maxlength="200" enterkeyhint="go" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Chat code" placeholder="Chat code"><button class="red">Join</button></div></form>
 </div>
 <div id="lists"><section><h2>Your chats</h2><ul id="mine"></ul><p id="nomine" class="soft">Loading…</p></section>
 <section><h2>Open chats</h2><ul id="open"></ul><p id="noopen" class="soft">Loading…</p></section></div>
@@ -139,9 +139,11 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--field);border:
 </style>
 <section id="chat" class="view" hidden>
 <header class="in"><div id="bar"><button id="back" aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
-<div><h1 id="ct"></h1><div id="here" role="status">Connecting…</div></div><button id="binfo" class="red p" aria-expanded="false" aria-controls="info">Options</button></div>
+<div><h1 id="ct"></h1><div id="here" role="status">Connecting…</div></div><button id="cvoice" class="ib" aria-label="Voice call" title="Voice call"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></button><button id="cvid" class="ib" aria-label="Video call" title="Video call"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="m15 11 6-4v10l-6-4z"/></svg></button><button id="binfo" class="red ib" aria-label="Options" title="Options" aria-expanded="false" aria-controls="info"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4 7h10M18 7h2M4 17h2M10 17h10'/><circle cx='16' cy='7' r='2'/><circle cx='8' cy='17' r='2'/></svg></button></div>
+<div id="ongo" hidden><span></span><button class="go">Join</button></div>
 <ul id="asks" aria-live="polite"></ul>
 <div id="info" hidden><div><p class="soft">Chat code</p><p id="code"></p></div>
+<form id="fcode" hidden><label for="ncode" class="soft">Pick your own code</label><div class="row"><input type="text" id="ncode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 to 20 letters or numbers"><button class="line">Save code</button></div></form>
 <div class="row"><button id="copy" class="red">Copy invite link</button><button id="copyc" class="line">Copy code</button></div>
 <p class="soft">Anyone with this link or code goes straight into the chat.</p>
 <label class="tick" id="lrow"><input type="checkbox" id="clisted"><span>Show in open chats, so people can ask to join</span></label>
@@ -151,14 +153,48 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--field);border:
 <p id="knote" class="in soft" hidden></p>
 <ul id="log" class="in" role="log" aria-label="Messages"></ul><div id="typing" class="in" hidden><div><i aria-hidden="true"><b></b></i><span></span></div></div></main>
 <footer><div class="in"><button id="jump" hidden>New messages</button>
+<div id="rbar" hidden><div><b></b><span></span></div><button type="button" id="rx" aria-label="Cancel reply"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
 <ul id="tray" aria-label="Photos and videos to send" hidden></ul><input type="file" id="file" accept="image/*,video/*" multiple hidden>
 <form id="form"><button type="button" id="add" aria-label="Add photos or videos"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.500" width="18" height="15" rx="3.500"/><circle cx="7.500" cy="8.500" r="1.600"/><path d="m3 16 5-4.500 3.500 3 3-2.500 5 4"/></svg></button><textarea id="msg" rows="1" maxlength="4000" aria-label="Message" placeholder="Write a message"></textarea><button id="send" class="red" hidden>Send</button><button type="button" id="mic" class="red" aria-label="Record a voice message"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="2" width="6" height="11" rx="3" fill="currentColor"/><path d="M4.500 10.500a6.500 6.500 0 0 0 13 0M11 17v3"/></svg></button></form>
 <div id="rec" hidden><button type="button" id="rno" class="line">Cancel</button><div><span class="dot"></span><b id="rtime">0:00</b><div class="wave" id="rwave" aria-hidden="true"></div></div><button type="button" id="ryes" class="red">Send</button></div></div></footer>
 </section>
+<style>
+.ib{width:44px;padding:0;flex:none;display:grid;place-items:center}
+.go{background:#0b7a48!important;color:#fff}.no{background:#c81e3a!important;color:#fff}
+#ongo{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:22px;padding:6px 6px 6px 16px;margin-top:8px}#ongo span{flex:1}
+#fcode .row{flex-wrap:nowrap;margin-top:6px}#fcode input{flex:1;text-transform:uppercase}#fcode input::placeholder{text-transform:none}#fcode button{flex:none}
+.q{display:block;text-align:left;font-weight:400;min-height:0;border-radius:16px;padding:7px 14px;margin-bottom:-14px;padding-bottom:20px;background:color-mix(in srgb,var(--card) 60%,var(--bg));font-size:14px;max-width:100%;width:fit-content}
+.q b,.q span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(60vw,380px)}.q b{color:var(--read)}.mine .q{margin-left:auto}
+#log li{touch-action:pan-y;position:relative}.hit .b,.hit .pic,.hit .vo{animation:hit 1.4s}@keyframes hit{0%,60%{box-shadow:0 0 0 4px var(--read)}100%{box-shadow:0 0 0 4px transparent}}
+.off.meta{display:none}.pick .off.meta{display:flex}
+.rp{position:absolute;top:calc(50% - 26px);left:calc(100% + 6px);width:36px;height:36px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;opacity:0}.mine .rp{left:auto;right:calc(100% + 6px)}
+@media(hover:hover){li:hover>.rp,.rp:focus-visible{opacity:1}.meta .rt{display:none!important}}@media(hover:none){.rp{display:none}}
+#rbar{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:18px;padding:8px 8px 8px 16px;margin-bottom:8px}#rbar div{flex:1;font-size:14px}#rbar b,#rbar span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rbar b{color:var(--read)}#rbar button{width:44px;padding:0;display:grid;place-items:center;background:none}
+#ring{position:fixed;z-index:20;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:min(420px,calc(100vw - 24px));background:#1d0a10;color:#fff;border-radius:26px;padding:18px;display:grid;gap:14px;box-shadow:0 12px 40px #0007}
+#ring b{font:700 26px/1.1 Gabarito,sans-serif;display:block;overflow-wrap:anywhere}#ring span{color:#e6b9c4}#ring button{flex:1 1 110px;background:#4a2430;color:#fff}
+#call{position:fixed;inset:0;z-index:10;background:#1d0a10;color:#fff;display:flex;flex-direction:column}
+#ctop{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 8px}#ctop b{flex:1;font-variant-numeric:tabular-nums}#ctop button,#ccon button{background:#4a2430;color:#fff}
+#ctiles{flex:1;display:grid;gap:8px;padding:0 8px;grid-auto-rows:minmax(0,1fr);min-height:0}
+#ctiles[data-n="3"],#ctiles[data-n="4"],#ctiles[data-n="5"],#ctiles[data-n="6"]{grid-template-columns:1fr 1fr}@media(min-width:700px){#ctiles[data-n="2"]{grid-template-columns:1fr 1fr}#ctiles[data-n="5"],#ctiles[data-n="6"]{grid-template-columns:repeat(3,1fr)}}
+.tile{position:relative;border-radius:22px;overflow:hidden;background:#36151f;display:grid;place-items:center;min-height:0}.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}.tile.cam video{opacity:1}.tile.cam .face{opacity:0}
+.face{width:112px;height:112px;border-radius:50%;background:#c81e3a;display:grid;place-items:center;font:700 52px/1 Gabarito,sans-serif}.tile .who{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);background:#1d0a10d9;border-radius:14px;padding:5px 12px}
+#cwait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;padding:20px;pointer-events:none}#cwait b{font:700 34px/1.1 Gabarito,sans-serif}
+#cself{position:absolute;right:16px;bottom:calc(104px + env(safe-area-inset-bottom));width:clamp(96px,22vw,210px);max-height:30vh;border-radius:18px;background:#36151f;object-fit:cover;box-shadow:0 4px 18px #0008}#cself.flip{transform:scaleX(-1)}
+#ccon{display:flex;justify-content:center;gap:14px;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}#ccon button{width:60px;height:60px;border-radius:50%;padding:0;display:grid;place-items:center}#ccon .off{background:#fff;color:#1d0a10}#ccon .slash{display:none}#ccon .off .slash{display:block}
+#cbig{display:none}#call.mini{inset:calc(72px + env(safe-area-inset-top)) 12px auto auto;width:min(250px,60vw);height:200px;border-radius:22px;overflow:hidden;box-shadow:0 8px 30px #0008}
+.mini #ctop{padding:8px 8px 6px 14px}.mini #cmini,.mini #cself,.mini #cmic,.mini #ccam,.mini #cflip{display:none}.mini #cbig{display:grid}.mini .face{width:44px;height:44px;font-size:22px}.mini .tile .who{font-size:13px;left:6px;bottom:6px}.mini #ccon{position:absolute;right:8px;bottom:8px;padding:0}.mini #ccon button{width:44px;height:44px}.mini #cwait b{font-size:18px}.mini #cwait{font-size:13px}
+#toast{z-index:30}body:has(#rbar:not([hidden])) #toast,body:has(#tray:not([hidden])) #toast{bottom:calc(178px + env(safe-area-inset-bottom))}
+@media(max-width:480px){#bar .ib{width:42px}#bar{gap:6px!important}#ct{font-size:19px}}
+</style>
+<section id="ring" role="alertdialog" aria-labelledby="rwho" aria-describedby="rwhat" hidden><div><b id="rwho"></b><span id="rwhat"></span></div><div class="row"><button id="rnope" class="no">Decline</button><button id="ransw" class="go">Answer</button><button id="ravd" class="go">With video</button></div></section>
+<section id="call" role="dialog" aria-label="Call" hidden><div id="ctop"><b id="ctime"></b><button id="cmini" class="ib" aria-label="Make smaller and go back to the chat" title="Back to chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4l-6 6M14 4v6h6M4 20l6-6M10 20v-6H4"/></svg></button><button id="cbig" class="ib" aria-label="Make the call bigger" title="Bigger"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 10l6-6M14 4h6v6M10 14l-6 6M10 20H4v-6"/></svg></button></div>
+<div id="ctiles"></div><div id="cwait" role="status"><b></b><span></span></div><video id="cself" autoplay muted playsinline hidden></video>
+<div id="ccon"><button id="cmic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/><path class="slash" d="M3 3l18 18"/></svg></button><button id="ccam"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="m15 11 6-4v10l-6-4z"/><path class="slash" d="M3 3l18 18"/></svg></button><button id="cflip" aria-label="Switch camera" title="Switch camera"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3M21 20v-5h-5"/></svg></button><button id="cend" class="no" aria-label="Hang up" title="Hang up"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15.500v-2C8 9 16 9 21 13.500v2a1.500 1.500 0 0 1-2 1.400l-3-1a1.500 1.500 0 0 1-1-1.400v-1.300a12 12 0 0 0-6 0v1.300a1.500 1.500 0 0 1-1 1.400l-3 1a1.500 1.500 0 0 1-2-1.400z" fill="currentColor"/></svg></button></div></section>
 <dialog id="view" aria-label="Photo"><img id="vimg" alt=""><div class="row"><a id="vopen">Save photo</a><button id="vclose">Close</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="device.js?v=11"></script>
-<script src="direct.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="device.js?v=12"></script>
+<script src="direct.js?v=12"></script>
+<script src="calls.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body></html>
