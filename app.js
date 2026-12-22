@@ -108,7 +108,7 @@ async function give({id,from,off}){
   const job={relay:old?.fails>1||false,fails:old?.fails||0};m.jobs.set(from,job);m.last=Date.now();if(!m.got.size)m.sending=true;m.failed=false;
   const res=await n.send(from,id,m.x.blob,off,job,v=>{m.last=Date.now();m.prog.set(from,v);progress(m)});if(job.off||n!==net)return;
   if(res==='ok'){m.jobs.delete(from);m.prog.delete(from);m.got.add(people_.get(from)?.a||from);if(!m.jobs.size)m.sending=false;m.last=Date.now()}
-  else if(res==='blocked'){m.jobs.delete(from);m.sending=false;m.failed=!m.got.size;toast('Your networks block a direct connection, so files over 100 MB can’t go through. Try another Wi-Fi or a shorter video.')}
+  else if(res==='blocked'){m.jobs.delete(from);m.prog.delete(from);cast('no',{id,to:from,from:tab});if(!m.jobs.size){m.sending=false;m.failed=!m.got.size}toast('This is too big to reach '+(people_.get(from)?.name||'one person')+', because their network or yours blocks direct sending. Try another Wi-Fi, or a video under 100 MB.')}
   else job.fails++;
   paint()}
 function progress(m){const v=m.x?(m.prog.size?Math.min(...m.prog.values()):0):m.have,p=Math.max(0,Math.min(99,Math.floor(v/m.file.size*100)));if(p===m.pct)return;m.pct=p;const e=els.get(m.id);if(!e)return;
@@ -244,6 +244,7 @@ function connect(){
       paint();if(away)$('jump').hidden=false;markSeen();later(500)}))
    .on('broadcast',{event:'undo'},mineToo(p=>{const f=files.find(m=>m.id===p.id&&m.author===p.a);if(f)return dropFile(f);quick.delete(p.id);later(0)}))
    .on('broadcast',{event:'file'},mineToo(offered)).on('broadcast',{event:'get'},mineToo(p=>{if(p.to===tab)give(p)}))
+   .on('broadcast',{event:'no'},mineToo(p=>{const m=files.find(f=>f.id===p.id&&f.from===p.from&&f.parts);if(p.to===tab&&m){m.lost=true;paint()}}))
    .on('broadcast',{event:'sig'},mineToo(p=>{if(p.to===tab&&typeof p.from==='string'&&p.d)net?.hear(p.from,p.d)}))
    .on('broadcast',{event:'new'},mineToo(()=>refresh()))
    .on('broadcast',{event:'seen'},mineToo(p=>{if(p.a===R.me||typeof p.id!=='string')return;const all=rows(),i=all.findIndex(m=>m.id===p.id);
