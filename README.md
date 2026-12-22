@@ -1,3 +1,3 @@
-# Live chat
+# Live chat has moved
 
-A simple live web chat. Open the page, type a name, and share the link. No account needed.
+It now lives at https://mychatfree.github.io
