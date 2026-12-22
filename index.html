@@ -34,13 +34,15 @@ input[type=text],textarea{width:100%;font-size:16px;background:var(--field);bord
 #start{overflow-y:auto;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px 16px}
 #start svg{width:min(320px,70vw);height:auto}#start h1{font-size:40px;margin:20px 0 8px}
 #start p{margin-bottom:18px;color:var(--soft);max-width:40ch}#sform{display:flex;flex-wrap:wrap;gap:8px;width:min(420px,100%)}
-#start .fine{font-size:14px;margin:18px 0 0}#start a,.foot a{color:inherit}.foot{padding-bottom:28px;font-size:14px}
+#terms{flex:1 0 100%;text-align:left;background:var(--card);border-radius:22px;padding:14px 18px;order:-1;margin-bottom:4px;font-size:15px}#terms ul{margin:0 0 10px;padding-left:18px}#terms li{margin:3px 0}#terms .tick{font-weight:600;min-height:44px}#sform #terms input{accent-color:var(--me);flex:none;width:22px;height:22px}#start a,.foot a{color:inherit}.foot{padding-bottom:28px;font-size:14px}
 #sform input{flex:1 1 200px;width:auto}#sgo{flex:1 0 auto}
 </style>
 <section id="start" class="view" hidden><svg viewBox="0 0 320 190" aria-hidden="true"><path d="M34 12h150a24 24 0 0 1 24 24v44a24 24 0 0 1-24 24H70l-34 26 4-27a24 24 0 0 1-30-23V36a24 24 0 0 1 24-24z" fill="var(--card)"/><g fill="var(--soft)"><circle cx="78" cy="58" r="9"/><circle cx="109" cy="58" r="9"/><circle cx="140" cy="58" r="9"/></g><path d="M150 76h136a24 24 0 0 1 24 24v36a24 24 0 0 1-24 24l4 26-34-26H150a24 24 0 0 1-24-24v-36a24 24 0 0 1 24-24z" fill="var(--me)"/><path d="M158 106h118M158 128h72" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>
 <h1 id="sh">Live chat</h1><p id="sp">Type your name to start. No account needed.</p>
-<form id="sform"><input type="text" id="sname" maxlength="40" autocomplete="nickname" aria-label="Your name" placeholder="Your name"><button id="sgo" class="red">Continue</button></form>
-<p class="fine">By continuing, you agree to the <a href="privacy.html">privacy and rules</a>.</p>
+<form id="sform"><input type="text" id="sname" maxlength="40" autocomplete="nickname" aria-label="Your name" placeholder="Your name"><button id="sgo" class="red">Continue</button>
+<div id="terms"><ul><li>Be kind: no bullying, threats, scams or sexual content.</li><li>Texts are saved online. Don’t send passwords or secrets.</li><li>Only let in people you know.</li></ul>
+<label class="tick"><input type="checkbox" id="sok"><span>I’m 13 or older and I accept the <a href="privacy.html" target="_blank" rel="noopener">privacy and rules</a></span></label></div></form>
+
 <noscript><p>This chat needs JavaScript turned on.</p></noscript></section>
 <style>
 #home{overflow-y:auto}
@@ -197,8 +199,8 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--field);border:
 <dialog id="view" aria-label="Photo"><img id="vimg" alt=""><div class="row"><a id="vopen">Save photo</a><button id="vclose">Close</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="device.js?v=13"></script>
-<script src="direct.js?v=13"></script>
-<script src="calls.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="device.js?v=14"></script>
+<script src="direct.js?v=14"></script>
+<script src="calls.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body></html>

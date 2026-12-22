@@ -20,9 +20,11 @@ const show=v=>['start','home','chat'].forEach(i=>$(i).hidden=i!==v);
 const shout=(event,room)=>{if(lobbyUp)lobby.send({type:'broadcast',event,payload:{room}})};
 
 /* Which screen to show: the address after # is a chat code */
+/* Everyone accepts the rules once; raise the date when the rules change and everyone is asked again */
+const RULES='2026-12-22';let agreed=load('chat-rules')===RULES;
 async function route(){
   leaveRoom();const c=tidy(location.hash.slice(1));
-  if(!nick){show('start');$('sh').textContent=c?'You’re invited to chat':'Live chat';$('sp').textContent=c?'Type your name to join. No account needed.':'Type your name to start. No account needed.';$('sgo').textContent=c?'Join chat':'Continue';$('sname').focus();return}
+  if(!nick||!agreed){show('start');$('terms').hidden=agreed;$('sh').textContent=c?'You’re invited to chat':'Live chat';$('sp').textContent=c?'Type your name to join. No account needed.':'Type your name to start. No account needed.';if(nick)$('sp').textContent='Please read and accept the rules to keep chatting.';$('sgo').textContent=c?'Join chat':'Continue';if(matchMedia('(hover:hover)').matches)$('sname').focus();return}
   if(!lobby)openLobby();
   if(!c){show('home');$('who').textContent=nick;$('title').placeholder=(nick+'’s chat').slice(0,40);home();return}
   const g=gen;show('chat');$('ct').textContent='Live chat';status();screen('Opening the chat','This takes a moment.');paint();
@@ -414,8 +416,10 @@ $('keep').onchange=$('media').onchange=async()=>{const room=R.id,lock=v=>$('keep
   if(error){$('keep').value=R.keep||'';$('media').value=R.media;return toast('That didn’t save. Try again.')}ping();refresh()};
 $('leave').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=R.host?'Delete it for everyone?':'Leave for sure?';return}
   b.disabled=true;const{error}=await rpc('lc_leave',{p_room:R.id});b.disabled=false;if(error)return toast('That didn’t go through. Try again.');ping();shout('list');setTimeout(()=>go(''),150)};
-$('sform').onsubmit=e=>{e.preventDefault();const v=$('sname').value.trim();if(!v)return $('sname').focus();nick=v;save('chat-name',v);route()};
-$('who').onclick=()=>{$('sname').value=nick;$('sh').textContent='Change your name';$('sp').textContent='New messages will show this name.';$('sgo').textContent='Save name';show('start');$('sname').focus()};
+$('sform').onsubmit=e=>{e.preventDefault();const v=$('sname').value.trim();if(!v){toast('Type your name first.');return $('sname').focus()}
+  if(!agreed){if(!$('sok').checked){toast('Tick the box to accept the rules first.');return $('sok').focus()}agreed=true;save('chat-rules',RULES)}
+  nick=v;save('chat-name',v);route()};
+$('who').onclick=()=>{$('sname').value=nick;$('sh').textContent='Change your name';$('sp').textContent='New messages will show this name.';$('sgo').textContent='Save name';$('terms').hidden=true;show('start');$('sname').focus()};
 $('fnew').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button'),listed=$('listed').checked;b.disabled=true;
   const{data,error}=await rpc('lc_create',{p_name:nick,p_title:$('title').value.trim()||$('title').placeholder,p_listed:listed});b.disabled=false;
   if(error)return toast(/too many/.test(error.message)?'You already have 20 chats. Delete one first.':'The chat wasn’t created. Try again.');
