@@ -5,6 +5,12 @@ const $=i=>document.getElementById(i),box=$('scroll'),log=$('log'),msg=$('msg');
 const load=k=>{try{return localStorage.getItem(k)||''}catch{return''}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const rnd=n=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+/* Moving from the old address: it hands over the name and random ID once. Only accepted when the visit really comes from the old site */
+const OLD='https://altessefrancillon8-bot.github.io';
+if(location.hash.startsWith('#m.')){let code='';
+  try{const m=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')))));code=/^[A-Za-z0-9_-]{0,64}$/.test(m.c)?m.c:'';
+    if(document.referrer.startsWith(OLD+'/')&&location.origin!==OLD&&/^[A-Za-z0-9_-]{32}$/.test(m.k)&&!load('chat-moved')){save('chat-key',m.k);if(m.n)save('chat-name',String(m.n).slice(0,40));if(m.r)save('chat-rules',String(m.r).slice(0,20));save('chat-moved','1')}}catch{}
+  history.replaceState(null,'',code?'#'+code:location.pathname)}
 let key=load('chat-key');if(!key){key=rnd(24);save('chat-key',key)}
 const tab=rnd(9),sb=supabase.createClient(URL_,KEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{worker:true}});
 let nick=load('chat-name'),lobby,lobbyUp=false,homeBusy=false,homeAt=0,homeTimer,waiting=new Set();
@@ -54,7 +60,7 @@ async function home(){
     const s=el('small');if(n)s.append(el('span',{className:'n',textContent:n}));
     else s.textContent=r.last?(r.last.mine?'You':r.last.name)+': '+r.last.body:'No messages yet';
     return el('li',{},el('div',{},el('b',{textContent:r.title}),s),el('button',{className:'red',textContent:'Open',ariaLabel:'Open '+r.title,onclick:()=>go(r.code)}))}));
-  $('nomine').hidden=!!data.mine.length;$('nomine').textContent='Chats you create or join show up here.';
+  $('oldlink').hidden=location.origin===OLD||!!load('chat-moved');$('nomine').hidden=!!data.mine.length;$('nomine').textContent='Chats you create or join show up here.';
   $('open').replaceChildren(...data.open.map(r=>{
     if(r.status==='asked')waiting.add(r.id);else if(r.status==='declined')waiting.delete(r.id);
     const b=el('button',{textContent:r.status==='asked'?'Waiting…':r.status==='declined'?'Not accepted':'Ask to join',disabled:!!r.status,ariaLabel:(r.status?'':'Ask to join ')+(r.status?({asked:'Waiting for the host of ',declined:'Not accepted to '})[r.status]:'')+r.title,
