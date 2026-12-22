@@ -140,6 +140,7 @@ setInterval(()=>{if(!R)return;const now=Date.now();let ch_=false;
   for(const m of files){
     if(m.x&&m.sending&&now-m.last>12000){stopJobs(m);m.sending=false;m.failed=!m.got.size;ch_=true;if(m.failed)toast('That didn’t reach anyone. Ask your friend to refresh the page, then tap Try again.')}
     if(m.parts&&!m.lost&&now-m.last>4000){if(m.asks>6||(live&&!people_.has(m.from)&&now-m.last>9000)){m.lost=true;ch_=true}else if(live&&people_.has(m.from))ask(m)}}
+  if(R.messages.some(m=>!alive(m))){R.messages=R.messages.filter(alive);ch_=true}
   if(ch_)paint()},1500);
 addEventListener('beforeunload',e=>{if(files.some(m=>m.sending))e.preventDefault()});
 const saveName=d=>'live-chat-'+new Date(d.created_at).toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+EXT[d.file.type];
@@ -209,8 +210,10 @@ function leaveRoom(){stopRec();gen++;
   if(R&&seenAt&&savedId!==seenAt&&rows().filter(m=>m.author!==R.me).at(-1)?.id===seenAt)seenDone=rpc('lc_seen',{p_room:R.id,p_at:new Date().toISOString()});if(R&&typing)setTyping(false);if(ch)sb.removeChannel(ch);ch=null;live=false;R=null;here=[];quick.clear();pend=[];readBy.clear();typers.forEach(clearTimeout);typers.clear();
   log.replaceChildren();els.clear();limit=100;first=true;seenAt=castAt='';typing=false;clearTimeout(readTimer);playing?.pause();playing=null;tray.forEach(x=>URL.revokeObjectURL(x.local));tray=[];drawTray();$('view').close();$('jump').hidden=true;$('more').hidden=true;$('asks').replaceChildren();info(false);$('typing').hidden=true}
 function enter(d){R=d;files=kept.get(d.id)||[];if(location.hash.slice(1)!==R.code)history.replaceState(null,'','#'+R.code);
-  msg.value=load('draft-'+R.id);size();screen('No messages yet','Tap Invite to send your link or code to a friend.');connect();apply(d);if(matchMedia('(hover:hover)').matches)msg.focus()}
+  msg.value=load('draft-'+R.id);size();screen('No messages yet','Tap Options to send your link or code to a friend.');connect();apply(d);if(matchMedia('(hover:hover)').matches)msg.focus()}
+const SPAN={5:'5 minutes',60:'1 hour',1440:'1 day',10080:'1 week',43200:'1 month'},alive=m=>!m.expires_at||new Date(m.expires_at)>Date.now();
 function apply(d){
+  if(d.keep!==R.keep)toast(d.keep?'New texts now disappear '+SPAN[d.keep]+' after they’re sent.':'New texts are now kept.');
   const moved=R.chan!==d.chan;R=d;if(location.hash.slice(1)!==R.code)history.replaceState(null,'','#'+R.code);if(moved)connect();
   const got=new Set(d.messages.map(m=>m.id));pend=pend.filter(p=>!got.has(p.id));
   for(const[k,q]of quick)if(got.has(k)||Date.now()-q.at>8000)quick.delete(k);
@@ -219,6 +222,8 @@ function apply(d){
       const{error}=await rpc('lc_decide',{p_room:R.id,p_author:q.author,p_ok:ok});if(error)toast('That didn’t go through. Try again.');shout('room',R?.id);ping();refresh()};
     const li=el('li',{},el('span',{textContent:q.name+' wants to join'}),el('button',{className:'red',textContent:'Accept',onclick:f(true)}),el('button',{className:'line',textContent:'Decline',onclick:f(false)}));return li}));
   $('code').textContent=pretty(R.code);$('code').className=R.code.length>8?'long':'';$('lrow').hidden=!R.host;$('clisted').checked=R.listed;
+  $('keep').value=R.keep||'';$('keep').disabled=!R.host;$('kwho').textContent=R.host?'Counts from when a text is sent. Older texts aren’t changed.':'Only the host can change this.';
+  $('knote').hidden=!R.keep;$('knote').textContent=R.keep?'New texts disappear '+SPAN[R.keep]+' after they’re sent.':'';
   if(!$('leave').dataset.sure)$('leave').textContent=R.host?'Delete this chat':'Leave this chat';
   $('people').replaceChildren(...d.members.map(m=>{const li=el('li',{},el('span',{textContent:m.name+(m.author===R.me?' (you)':'')+(m.host?', host':'')}));
     if(R.host&&m.author!==R.me){let sure;const b=el('button',{className:'line',textContent:'Remove',onclick:async()=>{if(!sure){sure=1;b.textContent='Remove and change code?';return}
@@ -266,7 +271,7 @@ function setTyping(v){clearTimeout(typeTimer);if(v)typeTimer=setTimeout(()=>setT
 
 const bottom=()=>box.scrollHeight-box.scrollTop-box.clientHeight<120;
 const toEnd=()=>{box.scrollTop=box.scrollHeight;$('jump').hidden=true};
-const rows=()=>{if(!R)return[];const l=[...R.messages,...[...quick.values()].filter(q=>!R.messages.some(m=>m.id===q.id)),...pend].sort((a,b)=>(a.at||0)-(b.at||0));
+const rows=()=>{if(!R)return[];const l=[...R.messages.filter(alive),...[...quick.values()].filter(q=>!R.messages.some(m=>m.id===q.id)),...pend].sort((a,b)=>(a.at||0)-(b.at||0));
   for(const f of files){let i=l.findIndex(m=>m.id===f.after);if(i<0&&f.after)i=l.findLastIndex(m=>m.created_at<f.created_at);while(l[i+1]?.file)i++;l.splice(i+1,0,f)}return l};
 function markSeen(){
   if(!R||document.hidden||!bottom())return;
@@ -329,7 +334,7 @@ async function send(){
   if(error){pend=pend.filter(p=>p!==m);cast('undo',{id:m.id});paint();msg.value=body+(msg.value?'\n'+msg.value:'');save('draft-'+R.id,msg.value);size();
     toast(/too fast/.test(error.message)?'Too many messages at once. Wait a few seconds and send again.':'Message not sent. Check your connection and try again.');return}
   m.sending=false;m.created_at=data;if(!live)later(0);else later(1500);paint()}
-function info(v){$('info').hidden=!v;$('binfo').setAttribute('aria-expanded',v);$('binfo').textContent=v?'Close':'Invite';delete $('leave').dataset.sure;if(R)$('leave').textContent=R.host?'Delete this chat':'Leave this chat'}
+function info(v){$('info').hidden=!v;$('binfo').setAttribute('aria-expanded',v);$('binfo').textContent=v?'Close':'Options';delete $('leave').dataset.sure;if(R)$('leave').textContent=R.host?'Delete this chat':'Leave this chat'}
 
 $('form').onsubmit=e=>{e.preventDefault();send()};
 $('send').onpointerdown=e=>e.preventDefault();
@@ -349,6 +354,8 @@ const copy=(b,f)=>async()=>{const t=b.textContent;try{await navigator.clipboard.
 $('copy').onclick=copy($('copy'),link);$('copyc').onclick=copy($('copyc'),()=>pretty(R.code));
 $('clisted').onchange=async e=>{const v=e.target.checked,{error}=await rpc('lc_settings',{p_room:R.id,p_title:R.title,p_listed:v});
   if(error){e.target.checked=!v;toast('That didn’t save. Try again.');return}R.listed=v;shout('list');toast(v?'This chat now shows in open chats.':'This chat is now hidden from open chats.')};
+$('keep').onchange=async e=>{const v=+e.target.value||null,was=R.keep,room=R.id;e.target.disabled=true;const{error}=await rpc('lc_keep',{p_room:room,p_minutes:v});e.target.disabled=false;
+  if(error){e.target.value=was||'';return toast('That didn’t save. Try again.')}ping();refresh()};
 $('leave').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=R.host?'Delete it for everyone?':'Leave for sure?';return}
   b.disabled=true;const{error}=await rpc('lc_leave',{p_room:R.id});b.disabled=false;if(error)return toast('That didn’t go through. Try again.');ping();shout('list');setTimeout(()=>go(''),150)};
 $('sform').onsubmit=e=>{e.preventDefault();const v=$('sname').value.trim();if(!v)return $('sname').focus();nick=v;save('chat-name',v);route()};

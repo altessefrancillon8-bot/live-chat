@@ -103,6 +103,8 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 footer .in{padding-block:6px max(12px,env(safe-area-inset-bottom));position:relative}
 #jump{position:absolute;left:50%;top:-52px;z-index:1;transform:translateX(-50%);background:var(--ink);color:var(--bg)}
 #form{display:flex;gap:8px;align-items:flex-end}#msg{flex:1;resize:none;max-height:140px;line-height:1.4;display:block}
+select{font:inherit;font-size:16px;color:inherit;background:var(--field);border:1.5px solid var(--line);border-radius:22px;min-height:44px;padding:8px 14px;width:min(280px,100%);display:block;margin:6px 0}select:disabled{opacity:1}
+#kwho{font-size:14px}#knote{text-align:center;font-size:14px;padding-block:10px 0}
 #add{padding:0;width:44px;flex:none;display:grid;place-items:center}
 #tray{list-style:none;margin:0;padding:0 0 8px;display:flex;gap:8px;overflow-x:auto}
 #tray li{position:relative;flex:none;width:84px;height:84px;border-radius:16px;overflow:hidden;background:var(--card)}
@@ -137,14 +139,16 @@ footer .in{padding-block:6px max(12px,env(safe-area-inset-bottom));position:rela
 </style>
 <section id="chat" class="view" hidden>
 <header class="in"><div id="bar"><button id="back" aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
-<div><h1 id="ct"></h1><div id="here" role="status">Connecting…</div></div><button id="binfo" class="red p" aria-expanded="false" aria-controls="info">Invite</button></div>
+<div><h1 id="ct"></h1><div id="here" role="status">Connecting…</div></div><button id="binfo" class="red p" aria-expanded="false" aria-controls="info">Options</button></div>
 <ul id="asks" aria-live="polite"></ul>
 <div id="info" hidden><div><p class="soft">Chat code</p><p id="code"></p></div>
 <div class="row"><button id="copy" class="red">Copy invite link</button><button id="copyc" class="line">Copy code</button></div>
 <p class="soft">Anyone with this link or code goes straight into the chat.</p>
 <label class="tick" id="lrow"><input type="checkbox" id="clisted"><span>Show in open chats, so people can ask to join</span></label>
+<div id="krow"><label for="keep" class="soft">Texts disappear after</label><select id="keep"><option value="">Never, keep them</option><option value="5">5 minutes</option><option value="60">1 hour</option><option value="1440">1 day</option><option value="10080">1 week</option><option value="43200">1 month</option></select><p class="soft" id="kwho"></p></div>
 <div><p class="soft">People</p><ul id="people"></ul></div><button id="leave" class="line" style="justify-self:start"></button></div></header>
 <main id="scroll"><button id="more" hidden>Show earlier messages</button><div id="empty" class="in"><h2 id="eh"></h2><p id="ep" class="soft"></p></div>
+<p id="knote" class="in soft" hidden></p>
 <ul id="log" class="in" role="log" aria-label="Messages"></ul><div id="typing" class="in" hidden><div><i aria-hidden="true"><b></b></i><span></span></div></div></main>
 <footer><div class="in"><button id="jump" hidden>New messages</button>
 <ul id="tray" aria-label="Photos and videos to send" hidden></ul><input type="file" id="file" accept="image/*,video/*" multiple hidden>
@@ -154,6 +158,6 @@ footer .in{padding-block:6px max(12px,env(safe-area-inset-bottom));position:rela
 <dialog id="view" aria-label="Photo"><img id="vimg" alt=""><div class="row"><a id="vopen">Save photo</a><button id="vclose">Close</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="direct.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="direct.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body></html>
