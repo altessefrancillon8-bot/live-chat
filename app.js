@@ -7,7 +7,7 @@ const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.ap
 let key=load('chat-key');if(!key){key=rnd(24);save('chat-key',key)}
 const tab=rnd(9),sb=supabase.createClient(URL_,KEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{worker:true}});
 let nick=load('chat-name'),lobby,lobbyUp=false,homeBusy=false,homeAt=0,homeTimer,waiting=new Set();
-let R=null,ch=null,live=false,here=[],quick=new Map(),pend=[],els=new Map(),readBy=new Map(),limit=100,first=true,reading=false,again=false,seenAt='',readTimer,typing=false,typeTimer,told=0,typers=new Map(),gen=0,savedId='';
+let R=null,ch=null,live=false,here=[],quick=new Map(),pend=[],els=new Map(),readBy=new Map(),limit=100,first=true,reading=false,again=false,seenAt='',readTimer,typing=false,typeTimer,told=0,typers=new Map(),gen=0,savedId='',castAt='';
 
 const rpc=(f,a)=>sb.rpc(f,{p_key:key,...a}).then(r=>r,e=>({error:{message:String(e)}}));
 const list=a=>a.length<3?a.join(' and '):a[0]+' and '+(a.length-1)+' others';
@@ -62,7 +62,7 @@ async function home(){
 /* Chat */
 let seenDone=Promise.resolve();
 function leaveRoom(){gen++;if(R&&seenAt&&savedId!==seenAt&&rows().filter(m=>m.author!==R.me).at(-1)?.id===seenAt)seenDone=rpc('lc_seen',{p_room:R.id,p_at:new Date().toISOString()});if(R&&typing)setTyping(false);if(ch)sb.removeChannel(ch);ch=null;live=false;R=null;here=[];quick.clear();pend=[];readBy.clear();typers.forEach(clearTimeout);typers.clear();
-  log.replaceChildren();els.clear();limit=100;first=true;seenAt='';typing=false;clearTimeout(readTimer);$('jump').hidden=true;$('more').hidden=true;$('asks').replaceChildren();info(false);$('typing').hidden=true}
+  log.replaceChildren();els.clear();limit=100;first=true;seenAt=castAt='';typing=false;clearTimeout(readTimer);$('jump').hidden=true;$('more').hidden=true;$('asks').replaceChildren();info(false);$('typing').hidden=true}
 function enter(d){R=d;if(location.hash.slice(1)!==R.code)history.replaceState(null,'','#'+R.code);
   msg.value=load('draft-'+R.id);size();screen('No messages yet','Tap Invite to send your link or code to a friend.');connect();apply(d);if(matchMedia('(hover:hover)').matches)msg.focus()}
 function apply(d){
@@ -102,7 +102,7 @@ function connect(){
    .on('broadcast',{event:'typing'},mineToo(p=>{const a=String(p.a).slice(0,40);if(a===R.me)return;stopType(a);
       if(p.on===true)typers.set(a,setTimeout(()=>{stopType(a);status()},5000));status()}))
    .on('presence',{event:'sync'},()=>{if(c!==ch)return;const m=new Map();for(const v of Object.values(c.presenceState())){const p=v.at(-1);if(p.a!==R.me)m.set(p.a,String(p.name||'Guest').slice(0,40))}here=[...m.values()];status()})
-   .subscribe(s=>{if(c!==ch)return;live=s==='SUBSCRIBED';if(live){c.track({a:R.me,name:nick});if(!first)refresh()}else here=[];status()})}
+   .subscribe(s=>{if(c!==ch)return;live=s==='SUBSCRIBED';if(live){c.track({a:R.me,name:nick});castAt='';markSeen();if(!first)refresh()}else here=[];status()})}
 const stopType=a=>{clearTimeout(typers.get(a));typers.delete(a)};
 function status(){
   const h=$('here');if(!R){h.className='';h.textContent='Connecting…';return}
@@ -119,7 +119,7 @@ const rows=()=>R?[...R.messages,...[...quick.values()].filter(q=>!R.messages.som
 function markSeen(){
   if(!R||document.hidden||!bottom())return;
   const all=rows(),o=all.filter(m=>m.author!==R.me).at(-1);if(!o)return;
-  if(seenAt!==o.id){cast('seen',{a:R.me,id:o.id});let last=all.at(-1);if(last.author===R.me&&!last.sending)cast('seen',{a:R.me,id:last.id})}
+  if(live&&castAt!==o.id){castAt=o.id;cast('seen',{a:R.me,id:o.id});let last=all.at(-1);if(last.author===R.me&&!last.sending)cast('seen',{a:R.me,id:last.id})}
   seenAt=o.id;const s=R.messages.filter(m=>m.author!==R.me).at(-1);
   if(s&&R.saved!==s.id){const me=R.members.find(m=>m.author===R.me);if(!me?.read_at||new Date(me.read_at)<new Date(s.created_at)){saveSeen(s)}}}
 function saveSeen(s){if(savedId===s.id)return;savedId=s.id;rpc('lc_seen',{p_room:R.id,p_at:s.created_at}).then(({error})=>{if(error)savedId='';else ping2()})}
