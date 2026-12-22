@@ -7,7 +7,7 @@ const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.ap
 let key=load('chat-key');if(!key){key=rnd(24);save('chat-key',key)}
 const tab=rnd(9),sb=supabase.createClient(URL_,KEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{worker:true}});
 let nick=load('chat-name'),lobby,lobbyUp=false,homeBusy=false,homeAt=0,homeTimer,waiting=new Set();
-let R=null,ch=null,live=false,here=[],quick=new Map(),pend=[],els=new Map(),readBy=new Map(),limit=100,first=true,reading=false,again=false,seenAt='',readTimer,typing=false,typeTimer,told=0,typers=new Map(),gen=0;
+let R=null,ch=null,live=false,here=[],quick=new Map(),pend=[],els=new Map(),readBy=new Map(),limit=100,first=true,reading=false,again=false,seenAt='',readTimer,typing=false,typeTimer,told=0,typers=new Map(),gen=0,savedId='';
 
 const rpc=(f,a)=>sb.rpc(f,{p_key:key,...a}).then(r=>r,e=>({error:{message:String(e)}}));
 const list=a=>a.length<3?a.join(' and '):a[0]+' and '+(a.length-1)+' others';
@@ -41,7 +41,7 @@ function openLobby(){
     .subscribe(s=>{lobbyUp=s==='SUBSCRIBED';if(lobbyUp)soon()})}
 function soon(){if($('home').hidden||homeTimer)return;homeTimer=setTimeout(()=>{homeTimer=0;home()},Math.max(150,1500-(Date.now()-homeAt)))}
 async function home(){
-  if(homeBusy||$('home').hidden)return;homeBusy=true;homeAt=Date.now();
+  if(homeBusy||$('home').hidden)return;homeBusy=true;homeAt=Date.now();await seenDone;
   const{data,error}=await rpc('lc_home',{});homeBusy=false;
   if(error){for(const i of['nomine','noopen'])if(!$(i).hidden)$(i).textContent='Can’t load the chats. Check your connection.';return}
   for(const r of data.mine)if(waiting.delete(r.id))toast('You’re in! Open “'+r.title+'” to start chatting.');
@@ -60,7 +60,8 @@ async function home(){
   $('noopen').hidden=!!data.open.length;$('noopen').textContent='No open chats right now. Start one above.'}
 
 /* Chat */
-function leaveRoom(){gen++;if(R&&typing)setTyping(false);if(ch)sb.removeChannel(ch);ch=null;live=false;R=null;here=[];quick.clear();pend=[];readBy.clear();typers.forEach(clearTimeout);typers.clear();
+let seenDone=Promise.resolve();
+function leaveRoom(){gen++;if(R&&seenAt&&savedId!==seenAt&&rows().filter(m=>m.author!==R.me).at(-1)?.id===seenAt)seenDone=rpc('lc_seen',{p_room:R.id,p_at:new Date().toISOString()});if(R&&typing)setTyping(false);if(ch)sb.removeChannel(ch);ch=null;live=false;R=null;here=[];quick.clear();pend=[];readBy.clear();typers.forEach(clearTimeout);typers.clear();
   log.replaceChildren();els.clear();limit=100;first=true;seenAt='';typing=false;clearTimeout(readTimer);$('jump').hidden=true;$('more').hidden=true;$('asks').replaceChildren();info(false);$('typing').hidden=true}
 function enter(d){R=d;if(location.hash.slice(1)!==R.code)history.replaceState(null,'','#'+R.code);
   msg.value=load('draft-'+R.id);size();screen('No messages yet','Tap Invite to send your link or code to a friend.');connect();apply(d);if(matchMedia('(hover:hover)').matches)msg.focus()}
@@ -93,7 +94,7 @@ function connect(){
       if(typeof m.id!=='string'||typeof m.body!=='string'||m.author===R.me)return;
       stopType(m.author);const away=!bottom();
       quick.set(m.id.slice(0,40),{id:m.id.slice(0,40),author:String(m.author).slice(0,40),name:String(m.name||'Guest').slice(0,40),body:m.body.slice(0,4000),created_at:new Date().toISOString(),at:Date.now()});
-      paint();if(away)$('jump').hidden=false;markSeen();later(1200)}))
+      paint();if(away)$('jump').hidden=false;markSeen();later(500)}))
    .on('broadcast',{event:'undo'},mineToo(p=>{quick.delete(p.id);later(0)}))
    .on('broadcast',{event:'new'},mineToo(()=>refresh()))
    .on('broadcast',{event:'seen'},mineToo(p=>{if(p.a===R.me||typeof p.id!=='string')return;const all=rows(),i=all.findIndex(m=>m.id===p.id);
@@ -121,7 +122,7 @@ function markSeen(){
   if(seenAt!==o.id){cast('seen',{a:R.me,id:o.id});let last=all.at(-1);if(last.author===R.me&&!last.sending)cast('seen',{a:R.me,id:last.id})}
   seenAt=o.id;const s=R.messages.filter(m=>m.author!==R.me).at(-1);
   if(s&&R.saved!==s.id){const me=R.members.find(m=>m.author===R.me);if(!me?.read_at||new Date(me.read_at)<new Date(s.created_at)){saveSeen(s)}}}
-let savedId='';function saveSeen(s){if(savedId===s.id)return;savedId=s.id;rpc('lc_seen',{p_room:R.id,p_at:s.created_at}).then(({error})=>{if(error)savedId='';else ping2()})}
+function saveSeen(s){if(savedId===s.id)return;savedId=s.id;rpc('lc_seen',{p_room:R.id,p_at:s.created_at}).then(({error})=>{if(error)savedId='';else ping2()})}
 const ping2=()=>{if(!live)later(3000)};
 function readers(m){const s=new Set(readBy.get(m.id)||[]),t=new Date(m.created_at);
   if(!m.sending)for(const p of R.members)if(p.author!==R.me&&p.read_at&&new Date(p.read_at)>=t)s.add(p.author);return[...s]}
